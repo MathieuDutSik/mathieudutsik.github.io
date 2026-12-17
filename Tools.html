@@ -22,7 +22,27 @@ A21 A22 ... A2N
 .
 AM1 AM2 ... AMN</pre>
 
-<p>Click a tool to expand it:</p>
+<p>Click a section, then a tool:</p>
+
+<style>
+    /* The sections of the Tools page: each holds the tool cards of one
+       topic. Their title is larger, and the open section is shaded so that
+       the tools inside stand out. */
+    details.tool-section > summary {
+        font-size: 1.3rem;
+    }
+    details.tool-section[open] {
+        background: var(--nav-bg);
+    }
+    details.tool-section > p {
+        margin-top: 0;
+    }
+</style>
+
+<details class="tool-card tool-section" id="tools-copositivity">
+<summary>Copositivity</summary>
+
+<p>Copositive and completely positive matrices.</p>
 
 <details class="tool-card copos-tool" data-mode="copositivity" id="copositivity">
     <summary>Copositivity test</summary>
@@ -95,6 +115,12 @@ AM1 AM2 ... AMN</pre>
     <p class="copos-status" aria-live="polite"></p>
     <div class="copos-result" aria-live="polite"></div>
 </details>
+</details>
+
+<details class="tool-card tool-section" id="tools-shortest-vectors">
+<summary>Shortest vectors</summary>
+
+<p>Families of shortest vectors of positive definite quadratic forms.</p>
 
 <details class="tool-card copos-tool" data-mode="shvRealizability" id="shv-realizability">
     <summary>Shortest-vector realizability</summary>
@@ -175,6 +201,12 @@ AM1 AM2 ... AMN</pre>
     <p class="copos-status" aria-live="polite"></p>
     <div class="copos-result" aria-live="polite"></div>
 </details>
+</details>
+
+<details class="tool-card tool-section" id="tools-gram">
+<summary>Gram matrices</summary>
+
+<p>Gram matrices of lattices.</p>
 
 <details class="tool-card copos-tool" data-mode="gramCanonical" id="gram-canonical">
     <summary>Gram-matrix canonicalization</summary>
@@ -208,6 +240,12 @@ AM1 AM2 ... AMN</pre>
     <p class="copos-status" aria-live="polite"></p>
     <div class="copos-result" aria-live="polite"></div>
 </details>
+</details>
+
+<details class="tool-card tool-section" id="tools-polytopes">
+<summary>Polytope packing and covering</summary>
+
+<p>Lattice packings and coverings by a polytope.</p>
 
 <details class="tool-card polynorm-tool" data-mode="densities" id="polytope-packing-covering">
     <summary>Packing and covering density of a polytope</summary>
@@ -503,6 +541,12 @@ covering density = μ<sup>n</sup> vol(P)  ≥ 1</pre>
     <p class="copos-status" aria-live="polite"></p>
     <div class="copos-result" aria-live="polite"></div>
 </details>
+</details>
+
+<details class="tool-card tool-section" id="tools-spectrum">
+<summary>Spectrum</summary>
+
+<p>Nonlinear eigenvalues and s-numbers of matrices on ℓ<sup>1</sup>, and the Pareto spectrum.</p>
 
 <details class="tool-card nonlin-tool" data-tool="l1spec" id="l1-nonlinear-spectrum">
     <summary>Nonlinear spectrum of a matrix on ℓ<sup>1</sup></summary>
@@ -670,6 +714,7 @@ a_k = min over rank B &lt; k       of  ‖A − B‖_{1→1}</pre>
 
     <p class="copos-status" aria-live="polite"></p>
     <div class="copos-result" aria-live="polite"></div>
+</details>
 </details>
 
 <noscript>
@@ -1056,5 +1101,21 @@ self.onmessage = async (e) => {
     }
 
     document.querySelectorAll(".nonlin-tool").forEach(setupTool);
+})();
+</script>
+<script>
+// A link to a tool (Tools.html#pareto-spectrum) or to a section opens it,
+// together with the section that contains it.
+(function () {
+    "use strict";
+    function openTarget() {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const el = id && document.getElementById(id);
+        if (!el || el.tagName !== "DETAILS") return;
+        for (let d = el; d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+        el.scrollIntoView();
+    }
+    window.addEventListener("hashchange", openTarget);
+    openTarget();
 })();
 </script>
