@@ -5,8 +5,9 @@ description: >-
   Interactive in-browser tools by Mathieu Dutour Sikirić — copositivity tests,
   copositive factorization, shortest-vector realizability and automorphism
   groups, Gram-matrix canonicalization, the packing and covering densities
-  of a polytope, minimal covering polytopes, and the covering radius along a
-  Minkowski path. Run locally in your browser via
+  of a polytope, minimal covering polytopes, the covering radius along a
+  Minkowski path, the nonlinear spectrum and s-numbers of a matrix on l^1,
+  and the Pareto spectrum. Run locally in your browser via
   WebAssembly with exact arbitrary-precision arithmetic.
 ---
 <p>Computations on this page run locally in your browser. Results are exact.
@@ -503,6 +504,174 @@ covering density = μ<sup>n</sup> vol(P)  ≥ 1</pre>
     <div class="copos-result" aria-live="polite"></div>
 </details>
 
+<details class="tool-card nonlin-tool" data-tool="l1spec" id="l1-nonlinear-spectrum">
+    <summary>Nonlinear spectrum of a matrix on ℓ<sup>1</sup></summary>
+
+    <p>For a matrix A acting from ℓ<sup>1</sup><sub>n</sub> to
+    ℓ<sup>1</sup><sub>m</sub>, the <em>nonlinear eigenvalues</em> are the
+    critical values of the Rayleigh quotient R(x) = ‖Ax‖<sub>1</sub> / ‖x‖<sub>1</sub>:
+    the λ for which there is an x ≠ 0 with</p>
+
+    <pre>Aᵀu = λ v,   u ∈ Sign(Ax),   v ∈ Sign(x),</pre>
+
+    <p>where Sign(t) is {1}, [−1, 1] or {−1} for t &gt; 0, t = 0 or t &lt; 0.
+    They form a finite set of rationals. The largest is
+    ‖A‖<sub>1→1</sub>, and for an invertible A the smallest is
+    1/‖A<sup>−1</sup>‖<sub>1→1</sub>. The tool computes the whole set
+    exactly: it enumerates the rays of the hyperplane arrangement
+    {x<sub>j</sub> = 0} ∪ {(Ax)<sub>i</sub> = 0}, and checks each ray with an
+    exact linear program, which gives the certificate (u, v). The cost grows
+    exponentially with n: n = 7 takes a few seconds.</p>
+
+    <div class="copos-controls">
+        <label>
+            Rows m
+            <input class="nonlin-rows" type="number" min="1" max="12" value="3">
+        </label>
+        <label>
+            Columns n
+            <input class="nonlin-cols" type="number" min="1" max="9" value="3">
+        </label>
+        <label>
+            Preset
+            <select class="nonlin-presets">
+                <option value="">(choose one)</option>
+            </select>
+        </label>
+        <label>
+            Load from file
+            <input class="nonlin-file" type="file" accept=".txt,.dat,.mat,text/plain">
+        </label>
+        <button class="nonlin-run primary" type="button">Compute the spectrum</button>
+        <button class="nonlin-stop" type="button" disabled>Stop</button>
+    </div>
+
+    <div class="copos-grid" aria-label="Matrix entries"></div>
+
+    <p class="copos-status" aria-live="polite"></p>
+    <div class="copos-result" aria-live="polite"></div>
+</details>
+
+<details class="tool-card nonlin-tool" data-tool="l1snum" id="l1-s-numbers">
+    <summary>s-numbers of a matrix on ℓ<sup>1</sup></summary>
+
+    <p>For A : ℓ<sup>1</sup><sub>n</sub> → ℓ<sup>1</sup><sub>m</sub>, the
+    Bernstein, Gelfand and approximation numbers are</p>
+
+    <pre>b_k = max over dim E = k       of  min_{x ∈ E} R(x)
+c_k = min over dim E = n − k + 1  of  max_{x ∈ E} R(x)
+a_k = min over rank B &lt; k       of  ‖A − B‖_{1→1}</pre>
+
+    <p>with b<sub>k</sub> ≤ c<sub>k</sub> ≤ a<sub>k</sub>. In the Euclidean
+    norm they would all be the singular values. They are exact for k = 1 and
+    k = n. For 1 &lt; k &lt; n the tool searches the subspaces and the low
+    rank matrices in floating point. It uses sequential linear programming
+    or an evolution strategy, and then evaluates the best ones found in exact
+    arithmetic. This gives <em>certified</em> rational bounds</p>
+
+    <pre>lower_b ≤ b_k ≤ c_k ≤ upper_c,    lower_c ≤ c_k ≤ a_k ≤ upper_a.</pre>
+
+    <p>The searches are local, so these bounds are not always optimal. For
+    strictly totally positive matrices, such as the Pascal and Hilbert
+    presets, b<sub>k</sub> = c<sub>k</sub> = a<sub>k</sub> (Micchelli and
+    Pinkus), and the brackets close.</p>
+
+    <div class="copos-controls">
+        <label>
+            Rows m
+            <input class="nonlin-rows" type="number" min="1" max="12" value="3">
+        </label>
+        <label>
+            Columns n
+            <input class="nonlin-cols" type="number" min="1" max="10" value="3">
+        </label>
+        <label>
+            Outer search
+            <select class="nonlin-method">
+                <option value="slp">Sequential linear programming (better, slower)</option>
+                <option value="es">Evolution strategy (faster)</option>
+            </select>
+        </label>
+        <label>
+            Preset
+            <select class="nonlin-presets">
+                <option value="">(choose one)</option>
+            </select>
+        </label>
+        <label>
+            Load from file
+            <input class="nonlin-file" type="file" accept=".txt,.dat,.mat,text/plain">
+        </label>
+        <button class="nonlin-run primary" type="button">Compute the s-numbers</button>
+        <button class="nonlin-stop" type="button" disabled>Stop</button>
+    </div>
+
+    <div class="copos-grid" aria-label="Matrix entries"></div>
+
+    <p class="copos-status" aria-live="polite"></p>
+    <div class="copos-result" aria-live="polite"></div>
+</details>
+
+<details class="tool-card nonlin-tool" data-tool="pareto" id="pareto-spectrum">
+    <summary>Pareto spectrum</summary>
+
+    <p>A real number λ is a <em>Pareto eigenvalue</em> of a square matrix A
+    if there is an x ≠ 0 with</p>
+
+    <pre>x ≥ 0,   Ax − λx ≥ 0,   ⟨x, Ax − λx⟩ = 0.</pre>
+
+    <p>This is the eigenvalue complementarity problem. By a theorem of Seeger,
+    λ is a Pareto eigenvalue iff, for some support J, λ is an eigenvalue of
+    the principal submatrix A<sub>J</sub> with an eigenvector ξ &gt; 0 such
+    that A<sub>J<sup>c</sup>,J</sub> ξ ≥ 0. A matrix of size n has at most
+    n(2<sup>n−1</sup> − 1) + 1 Pareto eigenvalues. The maximum number is 3, 9
+    and 23 for n = 2, 3, 4.</p>
+
+    <p>The <em>exact</em> mode tests the 2<sup>n</sup> − 1 supports with
+    exact arithmetic. The test uses Sturm sequences, an adjugate column of
+    tI − A<sub>J</sub>, and exact sign determination at real algebraic
+    numbers. An irrational value is returned as a root of a squarefree
+    polynomial in an isolating interval. The <em>certify</em> mode selects the
+    supports in floating point and proves each value exactly; only the
+    completeness relies on floating point. The <em>float</em> mode is not
+    certified. The <em>power iteration</em> mode (Pinto da Costa and Seeger)
+    finds only some values, the attracting ones, and certifies each of them.
+    Exact mode: n = 10 takes a few seconds and n = 12 about half a minute.</p>
+
+    <div class="copos-controls">
+        <label>
+            Dimension n
+            <input class="nonlin-rows" type="number" min="1" max="20" value="3">
+        </label>
+        <label>
+            Mode
+            <select class="nonlin-method">
+                <option value="exact">Exact (complete and certified)</option>
+                <option value="certify">Certify (floating point selection)</option>
+                <option value="float">Floating point</option>
+                <option value="sample">Power iteration (certified values)</option>
+            </select>
+        </label>
+        <label>
+            Preset
+            <select class="nonlin-presets">
+                <option value="">(choose one)</option>
+            </select>
+        </label>
+        <label>
+            Load from file
+            <input class="nonlin-file" type="file" accept=".txt,.dat,.mat,text/plain">
+        </label>
+        <button class="nonlin-run primary" type="button">Compute the Pareto spectrum</button>
+        <button class="nonlin-stop" type="button" disabled>Stop</button>
+    </div>
+
+    <div class="copos-grid" aria-label="Matrix entries"></div>
+
+    <p class="copos-status" aria-live="polite"></p>
+    <div class="copos-result" aria-live="polite"></div>
+</details>
+
 <noscript>
     <p><strong>Note:</strong> these tools require JavaScript and WebAssembly.</p>
 </noscript>
@@ -512,3 +681,380 @@ covering density = μ<sup>n</sup> vol(P)  ≥ 1</pre>
 <script src="{{ '/wasm/polyhedral.js' | relative_url }}?v={{ wasm_v }}"></script>
 <script src="{{ '/assets/polyhedral-ui.js' | relative_url }}?v={{ wasm_v }}"></script>
 <script src="{{ '/assets/polynorm-ui.js' | relative_url }}?v={{ wasm_v }}"></script>
+<script>
+// The nonlinear eigenvalue tools: the nonlinear spectrum and the s-numbers
+// of a matrix on l^1, and the Pareto spectrum. They call /wasm/nonlinear.js
+// (built from wasm_polyhedral/src/nonlinear_bindings.cpp), whose functions
+// return JSON strings. Each computation runs in a Web Worker made from the
+// source below, so that the page stays responsive and "Stop" terminates it.
+(function () {
+    "use strict";
+
+    const WASM_DIR = new URL("{{ '/wasm/' | relative_url }}", location.href).href;
+    const BUST = window.__WASM_BUST ? "?v=" + window.__WASM_BUST : "";
+
+    const WORKER_SRC = `"use strict";
+let modulePromise = null;
+self.onmessage = async (e) => {
+    const msg = e.data;
+    try {
+        if (!modulePromise) {
+            importScripts(msg.dir + "nonlinear.js" + msg.bust);
+            modulePromise = createNonlinearModule({
+                locateFile: (p) => msg.dir + p + msg.bust,
+            });
+        }
+        const m = await modulePromise;
+        const t0 = performance.now();
+        const json = m[msg.method](...msg.args);
+        self.postMessage({ ok: true, json: json, elapsedMs: performance.now() - t0 });
+    } catch (err) {
+        self.postMessage({ ok: false, error: String((err && err.message) || err) });
+    }
+};`;
+    const WORKER_URL = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }));
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+        }[c]));
+    }
+
+    function formatElapsed(ms) {
+        if (ms < 1000) return ms.toFixed(1) + " ms";
+        return (ms / 1000).toFixed(2) + " s";
+    }
+
+    function approx(x) {
+        if (x === null || x === undefined) return "—";
+        return Number(x).toPrecision(10).replace(/\.?0+$/, "").replace(/\.?0+e/, "e");
+    }
+
+    // An exact rational, with its decimal value when it is not an integer.
+    function exactAndDecimal(s, x) {
+        const e = escapeHtml(s);
+        if (/^-?\d+$/.test(s)) return `<code>${e}</code>`;
+        if (s.length > 24) return `≈ ${approx(x)} <span title="${e}">(exact value on hover)</span>`;
+        return `<code>${e}</code> ≈ ${approx(x)}`;
+    }
+
+    function plural(k, word) {
+        return `<strong>${k}</strong> ${word}${k === 1 ? "" : "s"}`;
+    }
+
+    function setLabel(J) {
+        return "{" + J.join(",") + "}";
+    }
+
+    function vec(v) {
+        return "(" + v.map(escapeHtml).join(", ") + ")";
+    }
+
+    function mat(rows, cols, f) {
+        return Array.from({ length: rows * cols }, (_, k) => String(f(Math.floor(k / cols), k % cols)));
+    }
+
+    const FRAC = (p, q) => (q === 1 ? String(p) : p + "/" + q);
+
+    // The presets: [label, rows, cols, entries].
+    const PRESETS = {
+        l1: {
+            diag: ["diag(3, −2, 1): Λ = {3, 2, 1}", 3, 3, ["3", "0", "0", "0", "-2", "0", "0", "0", "1"]],
+            ex2: ["[[1, 1], [1, −1]]", 2, 2, ["1", "1", "1", "-1"]],
+            rect: ["A 4 × 3 matrix", 4, 3, ["1", "2", "0", "0", "1", "-1", "2", "0", "1", "1", "-1", "1"]],
+            ex4: ["A 4 × 4 integral matrix", 4, 4, ["2", "1", "0", "-1", "1", "3", "1", "0", "0", "1", "-2", "1", "1", "0", "1", "1"]],
+            a5: ["A 5 × 5 integral matrix", 5, 5, ["1", "-1", "2", "-1", "3", "2", "3", "2", "2", "1", "-3", "3", "0", "3", "-2", "2", "-3", "-2", "-3", "-1", "0", "3", "-2", "0", "1"]],
+            pascal5: ["Pascal 5 × 5 (strictly totally positive)", 5, 5, mat(5, 5, (i, j) => [1, 1, 2, 6, 24, 120, 720, 5040, 40320][i + j] / ([1, 1, 2, 6, 24][i] * [1, 1, 2, 6, 24][j]))],
+            hilbert5: ["Hilbert 5 × 5 (strictly totally positive)", 5, 5, mat(5, 5, (i, j) => FRAC(1, i + j + 1))],
+            cauchy6: ["Cauchy 6 × 6, 1/(1 + i(i+1)/2 + j(j+1)/2) (strictly totally positive)", 6, 6, mat(6, 6, (i, j) => FRAC(1, 1 + i * (i + 1) / 2 + j * (j + 1) / 2))],
+        },
+        pareto: {
+            pcs2: ["[[8, −1], [3, 4]]: {8, 7, 5}", 2, 2, ["8", "-1", "3", "4"]],
+            pcs3: ["Pinto da Costa – Seeger 3 × 3: 9 values", 3, 3, ["8", "-1", "4", "3", "4", "1/2", "2", "-1/2", "6"]],
+            a153: ["Adly's A153: 9 values", 3, 3, ["16", "8", "-11", "9", "-16", "5", "14", "-1", "-11"]],
+            a243: ["Adly's A243: 9 values", 3, 3, ["0", "10", "-4", "10", "9", "-6", "4", "2", "-9"]],
+            svp3: ["Seeger – Vicente-Pérez: 9 values", 3, 3, ["1", "3", "9", "-3", "9", "27", "-9", "27", "81"]],
+            qi4: ["Qi's 4 × 4 matrix: 23 values, the maximum for n = 4", 4, 4, ["100", "106", "-18", "-81", "92", "158", "-24", "-101", "2", "44", "37", "-7", "21", "38", "0", "2"]],
+            park2: ["[[1, −1], [−1, 2]]: only (3 − √5)/2", 2, 2, ["1", "-1", "-1", "2"]],
+            path4: ["Path on 4 vertices: 0, 1, √2, golden ratio", 4, 4, ["0", "1", "0", "0", "1", "0", "1", "0", "0", "1", "0", "1", "0", "0", "1", "0"]],
+        },
+    };
+
+    function renderL1Spectrum(r) {
+        const out = [];
+        out.push(`<table class="copos-factor-table">`);
+        out.push(`<tr><td>‖A‖<sub>1→1</sub></td><td>${exactAndDecimal(r.norm, Number(r.norm.split("/")[0]) / Number(r.norm.split("/")[1] || 1))}</td></tr>`);
+        out.push(`<tr><td>Rays of the arrangement (up to sign)</td><td>${r.nRays}</td></tr>`);
+        out.push(`<tr><td><strong>Distinct nonlinear eigenvalues</strong></td><td>${r.eigenvalues.length}</td></tr>`);
+        out.push(`</table>`);
+        out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>#</th><th>λ</th><th>Eigen-rays</th></tr>`);
+        r.eigenvalues.forEach((e, i) => {
+            out.push(`<tr><td>${i + 1}</td><td>${exactAndDecimal(e.value, e.approx)}</td><td>${e.nRays}</td></tr>`);
+        });
+        out.push(`</table>`);
+        const lines = r.eigenvalues.map((e) =>
+            `λ = ${escapeHtml(e.value)}\n  x = ${vec(e.x)}\n  u = ${vec(e.u)}\n  v = ${vec(e.v)}`);
+        out.push(`<details><summary>One eigenvector x for each λ, with its certificate Aᵀu = λv</summary>`);
+        out.push(`<pre>${lines.join("\n")}</pre></details>`);
+        return out.join("");
+    }
+
+    function renderSNumbers(r) {
+        const cell = (b) => (b ? exactAndDecimal(b.exact, b.approx) : "—");
+        const out = [];
+        out.push(`<p>Certified bounds: lower_b ≤ b<sub>k</sub> ≤ c<sub>k</sub> ≤ upper_c and
+            lower_c ≤ c<sub>k</sub> ≤ a<sub>k</sub> ≤ upper_a. Rows marked <em>exact</em>
+            give the value of b<sub>k</sub> = c<sub>k</sub> = a<sub>k</sub>.</p>`);
+        out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>k</th><th></th>` +
+            `<th>lower_b</th><th>lower_c</th><th>upper_c</th><th>upper_a</th></tr>`);
+        for (const s of r.snumbers) {
+            if (s.exact) {
+                out.push(`<tr><td>${s.k}</td><td>exact</td><td colspan="4">${cell(s.lowerB)}</td></tr>`);
+            } else if (s.certified) {
+                out.push(`<tr><td>${s.k}</td><td>certified</td><td>${cell(s.lowerB)}</td><td>${cell(s.lowerC)}</td>` +
+                    `<td>${cell(s.upperC)}</td><td>${cell(s.upperA)}</td></tr>`);
+            } else {
+                out.push(`<tr><td>${s.k}</td><td>estimates</td><td>${approx(s.estB)}</td><td>${approx(s.estDual)}</td>` +
+                    `<td>${approx(s.estC)}</td><td>${approx(s.estA)}</td></tr>`);
+            }
+        }
+        out.push(`</table>`);
+        const lines = r.snumbers.map((s) =>
+            `k = ${s.k}:  σ_k bracket [${approx(s.sigmaLower)}, ${approx(s.sigmaUpper)}]` +
+            `  estimates b ≥ ${approx(s.estB)}, c ≤ ${approx(s.estC)}, a ≤ ${approx(s.estA)}, c ≥ ${approx(s.estDual)} (duality)` +
+            (s.exact ? "" : `  stationary (b, c, a): ${s.statB}, ${s.statC}, ${s.statA}`));
+        out.push(`<details><summary>Floating point estimates and the a priori bracket from the singular values</summary>`);
+        out.push(`<pre>${lines.join("\n")}</pre></details>`);
+        return out.join("");
+    }
+
+    function paretoValue(e) {
+        if (e.rational) return `<code>${escapeHtml(e.value)}</code>`;
+        return `root of <code>${escapeHtml(e.poly)}</code>`;
+    }
+
+    function renderPareto(r, mode) {
+        const out = [];
+        if (mode === "float") {
+            out.push(`<p>${plural(r.eigenvalues.length, "distinct Pareto eigenvalue")}
+                (floating point, not certified; values closer than 10<sup>−6</sup> are merged).</p>`);
+            out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>#</th><th>λ ≈</th><th>A support</th><th>Supports</th></tr>`);
+            r.eigenvalues.forEach((e, i) => out.push(
+                `<tr><td>${i + 1}</td><td>${approx(e.approx)}</td><td>${setLabel(e.support)}</td><td>${e.nSupports}</td></tr>`));
+            out.push(`</table>`);
+            return out.join("");
+        }
+        if (mode === "sample") {
+            out.push(`<p>${plural(r.eigenvalues.length, "Pareto eigenvalue")} found by the power
+                iteration method, from ${2 + 20 * r.n} starts. This is in general only a part of the spectrum.</p>`);
+            out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>#</th><th>λ ≈</th><th>Exact value</th><th>Support</th><th>Starts</th></tr>`);
+            r.eigenvalues.forEach((e, i) => out.push(
+                `<tr><td>${i + 1}</td><td>${approx(e.approx)}</td><td>${e.certified ? paretoValue(e) : "not certified"}</td>` +
+                `<td>${setLabel(e.support)}</td><td>${e.nStarts}</td></tr>`));
+            out.push(`</table>`);
+            return out.join("");
+        }
+        const nUndecided = r.eigenvalues.filter((e) => !e.certified).length;
+        out.push(`<p>${plural(r.eigenvalues.length - nUndecided, "distinct Pareto eigenvalue")},
+            from ${r.nSupports} supports examined (${r.nProductions} production${r.nProductions === 1 ? "" : "s"}).` +
+            (mode === "certify" ? " Each value is proved; the completeness relies on the floating point selection of the supports." :
+                " The list is complete and every value is proved.") + `</p>`);
+        if (nUndecided > 0) out.push(`<p class="verdict verdict-no">${plural(nUndecided, "undecided value")}.</p>`);
+        out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>#</th><th>λ ≈</th><th>Exact value</th><th>Supports</th><th>Pareto eigenvector</th></tr>`);
+        r.eigenvalues.forEach((e, i) => out.push(
+            `<tr><td>${i + 1}</td><td>${approx(e.approx)}</td><td>${paretoValue(e)}${e.certified ? "" : " (undecided)"}</td>` +
+            `<td>${e.supports.map(setLabel).join(" ")}</td><td>${e.x ? vec(e.x) : ""}</td></tr>`));
+        out.push(`</table>`);
+        const irr = r.eigenvalues.filter((e) => !e.rational);
+        if (irr.length > 0) {
+            const lines = irr.map((e) => `${approx(e.approx)}: root of ${e.poly}\n  in (${e.interval[0]}, ${e.interval[1]}]`);
+            out.push(`<details><summary>Isolating intervals of the irrational values</summary>`);
+            out.push(`<pre>${escapeHtml(lines.join("\n"))}</pre></details>`);
+        }
+        return out.join("");
+    }
+
+    const TOOLS = {
+        l1spec: {
+            square: false, maxRows: 12, maxCols: 9, presets: PRESETS.l1,
+            call: (m) => ["l1Spectrum", [m.rows, m.cols, m.entries]],
+            render: (r) => renderL1Spectrum(r),
+        },
+        l1snum: {
+            square: false, maxRows: 12, maxCols: 10, presets: PRESETS.l1,
+            call: (m, method) => ["l1SNumbers", [m.rows, m.cols, m.entries, method]],
+            render: (r) => renderSNumbers(r),
+        },
+        pareto: {
+            square: true, maxRows: 20, maxCols: 20, presets: PRESETS.pareto,
+            limits: { exact: 14, certify: 16, float: 20, sample: 20 },
+            call: (m, method) => ["paretoSpectrum", [m.rows, m.entries, method]],
+            render: (r, method) => renderPareto(r, method),
+        },
+    };
+
+    function setupTool(root) {
+        const tool = TOOLS[root.dataset.tool];
+        if (!tool) return;
+        const q = (sel) => root.querySelector(sel);
+        const els = {
+            rows: q(".nonlin-rows"), cols: q(".nonlin-cols"), method: q(".nonlin-method"),
+            presets: q(".nonlin-presets"), file: q(".nonlin-file"), run: q(".nonlin-run"),
+            stop: q(".nonlin-stop"), grid: q(".copos-grid"), status: q(".copos-status"),
+            result: q(".copos-result"),
+        };
+        let worker = null;
+
+        function setStatus(msg, kind) {
+            els.status.textContent = msg;
+            els.status.className = "copos-status" + (kind ? " " + kind : "");
+        }
+
+        function clamp(v, max) {
+            v = parseInt(v, 10);
+            if (!Number.isFinite(v) || v < 1) return 1;
+            return Math.min(v, max);
+        }
+
+        function dims() {
+            const rows = clamp(els.rows.value, tool.maxRows);
+            const cols = tool.square ? rows : clamp(els.cols.value, tool.maxCols);
+            return { rows, cols };
+        }
+
+        function rebuildGrid(rows, cols, entries) {
+            const old = readMatrix();
+            els.grid.innerHTML = "";
+            els.grid.style.gridTemplateColumns = `repeat(${cols}, minmax(3rem, 1fr))`;
+            els.grid.dataset.rows = rows;
+            els.grid.dataset.cols = cols;
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const inp = document.createElement("input");
+                    inp.type = "text";
+                    if (entries) inp.value = entries[i * cols + j];
+                    else if (old && i < old.rows && j < old.cols) inp.value = old.entries[i * old.cols + j];
+                    else inp.value = i === j ? "1" : "0";
+                    inp.setAttribute("aria-label", `A[${i + 1},${j + 1}]`);
+                    els.grid.appendChild(inp);
+                }
+            }
+        }
+
+        function readMatrix() {
+            if (!els.grid.dataset.rows) return null;
+            const rows = +els.grid.dataset.rows, cols = +els.grid.dataset.cols;
+            const entries = Array.from(els.grid.querySelectorAll("input"), (inp) => inp.value.trim());
+            return { rows, cols, entries };
+        }
+
+        function load(rows, cols, entries) {
+            if (rows > tool.maxRows || cols > tool.maxCols || (tool.square && rows !== cols)) {
+                setStatus(tool.square ? `This tool needs a square matrix of size at most ${tool.maxRows}.`
+                    : `The size is limited to ${tool.maxRows} rows and ${tool.maxCols} columns.`, "error");
+                return;
+            }
+            els.rows.value = rows;
+            if (els.cols) els.cols.value = cols;
+            rebuildGrid(rows, cols, entries);
+            els.result.innerHTML = "";
+            setStatus("");
+        }
+
+        function onDims() {
+            const { rows, cols } = dims();
+            els.rows.value = rows;
+            if (els.cols) els.cols.value = cols;
+            rebuildGrid(rows, cols);
+        }
+
+        function finish() {
+            els.run.disabled = false;
+            els.stop.disabled = true;
+        }
+
+        function run() {
+            const m = readMatrix();
+            const method = els.method ? els.method.value : "";
+            if (m.entries.some((s) => s === "")) {
+                setStatus("Every entry should be filled.", "error");
+                return;
+            }
+            if (tool.limits && m.rows > tool.limits[method]) {
+                setStatus(`This mode is limited to n ≤ ${tool.limits[method]}.`, "error");
+                return;
+            }
+            const [fn, args] = tool.call(m, method);
+            if (!worker) worker = new Worker(WORKER_URL);
+            els.result.innerHTML = "";
+            els.run.disabled = true;
+            els.stop.disabled = false;
+            setStatus("Computing… (the first run also loads the WebAssembly module)");
+            worker.onmessage = (e) => {
+                finish();
+                const msg = e.data;
+                if (!msg.ok) {
+                    setStatus("Error: " + msg.error, "error");
+                    return;
+                }
+                const r = JSON.parse(msg.json);
+                if (r.error) {
+                    setStatus("Error: " + r.error, "error");
+                    return;
+                }
+                els.result.innerHTML = tool.render(r, method);
+                setStatus(`Done in ${formatElapsed(msg.elapsedMs)}.`, "ok");
+            };
+            worker.onerror = (e) => {
+                finish();
+                setStatus("Error: " + (e.message || "the worker failed"), "error");
+                worker.terminate();
+                worker = null;
+            };
+            worker.postMessage({ dir: WASM_DIR, bust: BUST, method: fn, args: args });
+        }
+
+        function stop() {
+            if (worker) {
+                worker.terminate();
+                worker = null;
+            }
+            finish();
+            setStatus("Stopped.", "error");
+        }
+
+        for (const [key, p] of Object.entries(tool.presets)) {
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.textContent = p[0];
+            els.presets.appendChild(opt);
+        }
+        els.presets.addEventListener("change", () => {
+            const p = tool.presets[els.presets.value];
+            if (p) load(p[1], p[2], p[3]);
+        });
+        els.file.addEventListener("change", () => {
+            const f = els.file.files[0];
+            if (!f) return;
+            f.text().then((text) => {
+                const toks = text.split(/\s+/).filter(Boolean);
+                const rows = parseInt(toks[0], 10), cols = parseInt(toks[1], 10);
+                if (!(rows > 0 && cols > 0) || toks.length < 2 + rows * cols) {
+                    setStatus("The file should contain nRows nCols and then the entries.", "error");
+                    return;
+                }
+                load(rows, cols, toks.slice(2, 2 + rows * cols));
+            });
+            els.file.value = "";
+        });
+        els.rows.addEventListener("change", onDims);
+        if (els.cols) els.cols.addEventListener("change", onDims);
+        els.run.addEventListener("click", run);
+        els.stop.addEventListener("click", stop);
+        const first = Object.values(tool.presets)[0];
+        load(first[1], first[2], first[3]);
+    }
+
+    document.querySelectorAll(".nonlin-tool").forEach(setupTool);
+})();
+</script>
