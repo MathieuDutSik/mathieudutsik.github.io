@@ -7,7 +7,8 @@ description: >-
   groups, Gram-matrix canonicalization, the packing and covering densities
   of a polytope, minimal covering polytopes, the covering radius along a
   Minkowski path, the nonlinear spectrum and s-numbers of a matrix on l^1,
-  and the Pareto spectrum. Run locally in your browser via
+  the nonlinear spectrum of a matrix from l^infinity to l^1, and the
+  Pareto spectrum. Run locally in your browser via
   WebAssembly with exact arbitrary-precision arithmetic.
 ---
 <p>Computations on this page run locally in your browser. Results are exact.
@@ -546,7 +547,7 @@ covering density = μ<sup>n</sup> vol(P)  ≥ 1</pre>
 <details class="tool-card tool-section" id="tools-spectrum">
 <summary>Matrix spectra</summary>
 
-<p>Nonlinear eigenvalues and s-numbers of matrices on ℓ<sup>1</sup>, and the Pareto spectrum.</p>
+<p>Nonlinear eigenvalues and s-numbers of matrices on ℓ<sup>1</sup>, the nonlinear eigenvalues of ℓ<sup>∞</sup> → ℓ<sup>1</sup>, and the Pareto spectrum.</p>
 
 <details class="tool-card nonlin-tool" data-tool="l1spec" id="l1-nonlinear-spectrum">
     <summary>Nonlinear spectrum of a matrix on ℓ<sup>1</sup></summary>
@@ -575,6 +576,60 @@ covering density = μ<sup>n</sup> vol(P)  ≥ 1</pre>
         <label>
             Columns n
             <input class="nonlin-cols" type="number" min="1" max="9" value="3">
+        </label>
+        <label>
+            Preset
+            <select class="nonlin-presets">
+                <option value="">(choose one)</option>
+            </select>
+        </label>
+        <label>
+            Load from file
+            <input class="nonlin-file" type="file" accept=".txt,.dat,.mat,text/plain">
+        </label>
+        <button class="nonlin-run primary" type="button">Compute the spectrum</button>
+        <button class="nonlin-stop" type="button" disabled>Stop</button>
+    </div>
+
+    <div class="copos-grid" aria-label="Matrix entries"></div>
+
+    <p class="copos-status" aria-live="polite"></p>
+    <div class="copos-result" aria-live="polite"></div>
+</details>
+
+<details class="tool-card nonlin-tool" data-tool="linf1spec" id="linf1-nonlinear-spectrum">
+    <summary>Nonlinear spectrum of a matrix from ℓ<sup>∞</sup> to ℓ<sup>1</sup></summary>
+
+    <p>For a matrix A acting from ℓ<sup>∞</sup><sub>n</sub> to
+    ℓ<sup>1</sup><sub>m</sub>, the nonlinear eigenvalues are the critical
+    values of R(x) = ‖Ax‖<sub>1</sub> / ‖x‖<sub>∞</sub>: the λ for which
+    there is an x ≠ 0 with</p>
+
+    <pre>Aᵀu = λ v,   u ∈ Sign(Ax),   v ∈ ∂‖x‖∞,</pre>
+
+    <p>where ∂‖x‖<sub>∞</sub> is the convex hull of the
+    sign(x<sub>j</sub>) e<sub>j</sub> for the j with |x<sub>j</sub>|
+    maximal. The largest one is ‖A‖<sub>∞→1</sub> =
+    max<sub>x, y ∈ {±1}</sub> yᵀAx, the Grothendieck (cut norm) problem,
+    which is NP-hard. For an invertible A the smallest one is
+    1/max<sub>ij</sub> |(A<sup>−1</sup>)<sub>ij</sub>|. The set is the same
+    for A and Aᵀ, up to 0, and it can have 2<sup>n</sup> − 1 elements
+    (diagonal matrices give all the sums of subsets of the
+    |d<sub>i</sub>|). The tool computes it exactly: for each j, the cone
+    where |x<sub>j</sub>| is maximal is cut by the hyperplanes
+    (Ax)<sub>i</sub> = 0, and each ray is checked with an exact linear
+    program. The spectrum on ℓ<sup>∞</sup> → ℓ<sup>∞</sup> needs no tool of
+    its own: it is the ℓ<sup>1</sup> spectrum of Aᵀ. Limited to n ≤ 7, which
+    takes about half a minute.</p>
+
+    <div class="copos-controls">
+        <label>
+            Rows m
+            <input class="nonlin-rows" type="number" min="1" max="12" value="4">
+        </label>
+        <label>
+            Columns n
+            <input class="nonlin-cols" type="number" min="1" max="7" value="4">
         </label>
         <label>
             Preset
@@ -813,6 +868,16 @@ self.onmessage = async (e) => {
             hilbert5: ["Hilbert 5 × 5 (strictly totally positive)", 5, 5, mat(5, 5, (i, j) => FRAC(1, i + j + 1))],
             cauchy6: ["Cauchy 6 × 6, 1/(1 + i(i+1)/2 + j(j+1)/2) (strictly totally positive)", 6, 6, mat(6, 6, (i, j) => FRAC(1, 1 + i * (i + 1) / 2 + j * (j + 1) / 2))],
         },
+        linf1: {
+            had4: ["Hadamard 4 × 4: {8, 4}", 4, 4, ["1", "1", "1", "1", "1", "-1", "1", "-1", "1", "1", "-1", "-1", "1", "-1", "-1", "1"]],
+            had2: ["[[1, 1], [1, −1]]: {2}", 2, 2, ["1", "1", "1", "-1"]],
+            diagpow: ["diag(1, 2, 4, 8): all of 1, …, 15", 4, 4, ["1", "0", "0", "0", "0", "2", "0", "0", "0", "0", "4", "0", "0", "0", "0", "8"]],
+            rect: ["A 4 × 3 matrix", 4, 3, ["1", "2", "0", "0", "1", "-1", "2", "0", "1", "1", "-1", "1"]],
+            ex4: ["A 4 × 4 integral matrix", 4, 4, ["2", "1", "0", "-1", "1", "3", "1", "0", "0", "1", "-2", "1", "1", "0", "1", "1"]],
+            a5: ["A 5 × 5 integral matrix", 5, 5, ["1", "-1", "2", "-1", "3", "2", "3", "2", "2", "1", "-3", "3", "0", "3", "-2", "2", "-3", "-2", "-3", "-1", "0", "3", "-2", "0", "1"]],
+            pascal5: ["Pascal 5 × 5", 5, 5, mat(5, 5, (i, j) => [1, 1, 2, 6, 24, 120, 720, 5040, 40320][i + j] / ([1, 1, 2, 6, 24][i] * [1, 1, 2, 6, 24][j]))],
+            hilbert5: ["Hilbert 5 × 5", 5, 5, mat(5, 5, (i, j) => FRAC(1, i + j + 1))],
+        },
         pareto: {
             pcs2: ["[[8, −1], [3, 4]]: {8, 7, 5}", 2, 2, ["8", "-1", "3", "4"]],
             pcs3: ["Pinto da Costa – Seeger 3 × 3: 9 values", 3, 3, ["8", "-1", "4", "3", "4", "1/2", "2", "-1/2", "6"]],
@@ -825,11 +890,11 @@ self.onmessage = async (e) => {
         },
     };
 
-    function renderL1Spectrum(r) {
+    function renderL1Spectrum(r, normLabel = "‖A‖<sub>1→1</sub>", raysLabel = "Rays of the arrangement (up to sign)") {
         const out = [];
         out.push(`<table class="copos-factor-table">`);
-        out.push(`<tr><td>‖A‖<sub>1→1</sub></td><td>${exactAndDecimal(r.norm, Number(r.norm.split("/")[0]) / Number(r.norm.split("/")[1] || 1))}</td></tr>`);
-        out.push(`<tr><td>Rays of the arrangement (up to sign)</td><td>${r.nRays}</td></tr>`);
+        out.push(`<tr><td>${normLabel}</td><td>${exactAndDecimal(r.norm, Number(r.norm.split("/")[0]) / Number(r.norm.split("/")[1] || 1))}</td></tr>`);
+        out.push(`<tr><td>${raysLabel}</td><td>${r.nRays}</td></tr>`);
         out.push(`<tr><td><strong>Distinct nonlinear eigenvalues</strong></td><td>${r.eigenvalues.length}</td></tr>`);
         out.push(`</table>`);
         out.push(`<table class="count-table" style="margin: 8px 0;"><tr><th>#</th><th>λ</th><th>Eigen-rays</th></tr>`);
@@ -924,6 +989,11 @@ self.onmessage = async (e) => {
             square: false, maxRows: 12, maxCols: 9, presets: PRESETS.l1,
             call: (m) => ["l1Spectrum", [m.rows, m.cols, m.entries]],
             render: (r) => renderL1Spectrum(r),
+        },
+        linf1spec: {
+            square: false, maxRows: 12, maxCols: 7, presets: PRESETS.linf1,
+            call: (m) => ["linf1Spectrum", [m.rows, m.cols, m.entries]],
+            render: (r) => renderL1Spectrum(r, "‖A‖<sub>∞→1</sub> (the largest eigenvalue)", "Candidate rays (up to sign)"),
         },
         l1snum: {
             square: false, maxRows: 12, maxCols: 10, presets: PRESETS.l1,
